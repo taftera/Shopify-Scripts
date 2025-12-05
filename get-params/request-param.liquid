@@ -1,0 +1,30 @@
+{% liquid
+  comment
+    Query String Parser
+	Captures URL parameters from the current page URL
+
+	Usage:
+	render 'request-param', requested_param: 'param'
+  endcomment
+  assign current_url = content_for_header | split: '"pageurl":"' | last | split: '"' | first | replace: '\u0026', '&' | replace: '%20', ' '
+  assign query_string = current_url | split: '?' | last
+
+  # Initialize variables
+  assign requested_param_value = ''
+
+  # Parse each parameter
+  assign params = query_string | split: '&'
+  for param in params
+    assign param_parts = param | split: '='
+    assign param_key = param_parts[0]
+    assign param_value = param_parts[1] | default: ''
+
+    case param_key
+      when requested_param
+        assign requested_param_value = param_value
+    endcase
+  endfor
+
+  echo requested_param_value
+%}
+
